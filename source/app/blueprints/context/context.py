@@ -82,7 +82,7 @@ def cases_context_search():
     search = request.args.get('q')
 
     # Get all investigations not closed
-    datao = ctx_search_user_cases(search, current_user.id, max_results=100)
+    datao = ctx_search_user_cases(search, current_user.id, max_results=None if search else 100)
 
     return response_success(data=datao)
 
