@@ -94,6 +94,7 @@ def ctx_search_user_cases(search, user_id, max_results: int = 100):
     ).join(
         Cases.client
     ).order_by(
+        desc(Cases.close_date).nulls_first(),
         user_priority_sort,
         desc(Cases.case_id)
     ).filter(
