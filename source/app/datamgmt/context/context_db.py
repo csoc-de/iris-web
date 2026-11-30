@@ -15,6 +15,8 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+from typing import Optional
+
 from sqlalchemy import and_, case, or_, asc
 from sqlalchemy import desc
 
@@ -64,7 +66,7 @@ def ctx_get_user_cases(user_id, max_results: int = 100):
     return results
 
 
-def ctx_search_user_cases(search, user_id, max_results: int = 100):
+def ctx_search_user_cases(search, user_id, max_results: Optional[int] = None):
     user_priority_sort = case(
         (Cases.owner_id == user_id, 0),
         else_=1
@@ -99,7 +101,10 @@ def ctx_search_user_cases(search, user_id, max_results: int = 100):
         desc(Cases.case_id)
     ).filter(
         *conditions
-    ).limit(max_results).all()
+    )
+    if max_results is not None:
+        uceas = uceas.limit(max_results)
+    uceas.all()
 
 
     results = []
