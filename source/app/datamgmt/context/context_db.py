@@ -104,7 +104,7 @@ def ctx_search_user_cases(search, user_id, max_results: Optional[int] = None):
     )
     if max_results is not None:
         uceas = uceas.limit(max_results)
-    uceas.all()
+    uceas = uceas.all()
 
 
     results = []
