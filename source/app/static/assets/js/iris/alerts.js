@@ -142,6 +142,20 @@ async function unlinkAlertFromCaseRequest(alert_id, case_id) {
     }));
 }
 
+function renderMergeAlertContextSwitcherSelectPickerInnerHtml(data) {
+    renderContextSwitcherSelectPickerInnerHtml(
+        data,
+        'mergeAlertCaseSelect',
+        'switchMergeAlertCasesOpen',
+        'switchMergeAlertCasesClose',
+    );
+}
+
+const mergeAlertContextSwitcherSelectPickerConfigOptions
+    = buildContextSwitcherSelectPickerConfigOptions(
+        renderMergeAlertContextSwitcherSelectPickerInnerHtml,
+    );
+
 function mergeMultipleAlertsModal() {
     const selectedAlerts = getBatchAlerts();
     const escalateButton = $("#escalateOrMergeButton");
@@ -175,29 +189,13 @@ function mergeMultipleAlertsModal() {
                     });
 
                     // Load case options for merging
-                    var options = {
-                        ajax: {
-                            url: '/context/search-cases' + case_param(),
-                            type: 'GET',
-                            dataType: 'json'
-                        },
-                        minLength: 0,
-                        clearOnEmpty: false,
-                        emptyRequest: true,
-                        locale: {
-                            emptyTitle: 'Select and Begin Typing',
-                            statusInitialized: '',
-                        },
-                        preprocessData: function (data) {
-                            return context_data_parser(data);
-                        },
-                        preserveSelected: false
-                    };
                     get_request_api('/context/search-cases')
                         .done((data) => {
                             if (notify_auto_api(data, true)) {
-                                mergeAlertCasesSelectOption(data);
-                                $('#mergeAlertCaseSelect').ajaxSelectPicker(options);
+                                renderMergeAlertContextSwitcherSelectPickerInnerHtml(data);
+                                $('#mergeAlertCaseSelect').ajaxSelectPicker(
+                                    mergeAlertContextSwitcherSelectPickerConfigOptions
+                                );
 
                                 get_request_api('/manage/case-templates/list')
                                 .done((dataTemplate) => {
@@ -309,30 +307,13 @@ function mergeAlertModal(alert_id) {
             });
 
             // Load case options for merging
-            var options = {
-                ajax: {
-                    url: '/context/search-cases' + case_param(),
-                    type: 'GET',
-                    dataType: 'json'
-                },
-                minLength: 0,
-                clearOnEmpty: false,
-                emptyRequest: true,
-                locale: {
-                    emptyTitle: 'Select and Begin Typing',
-                    statusInitialized: '',
-                },
-                preprocessData: function (data) {
-                    return context_data_parser(data, false);
-                },
-                preserveSelected: false
-            };
-
             get_request_api('/context/search-cases')
             .done((data) => {
                 if (notify_auto_api(data, true)) {
-                    mergeAlertCasesSelectOption(data);
-                    $('#mergeAlertCaseSelect').ajaxSelectPicker(options);
+                    renderMergeAlertContextSwitcherSelectPickerInnerHtml(data);
+                    $('#mergeAlertCaseSelect').ajaxSelectPicker(
+                        mergeAlertContextSwitcherSelectPickerConfigOptions
+                    );
 
                     get_request_api('/manage/case-templates/list')
                     .done((data) => {
@@ -421,33 +402,6 @@ function mergeAlertClicked(alertId) {
 
   escalateOrMergeAlert(alertId, merge, multiMerge);
 
-}
-
-
-function mergeAlertCasesSelectOption(data) {
-    if(notify_auto_api(data, true)) {
-        $('#mergeAlertCaseSelect').empty();
-
-        $('#mergeAlertCaseSelect').append('<optgroup label="Open" id="switchMergeAlertCasesOpen"></optgroup>');
-        $('#mergeAlertCaseSelect').append('<optgroup label="Closed" id="switchMergeAlertCasesClose"></optgroup>');
-        let ocs = data.data;
-        let ret_data = [];
-        for (index in ocs) {
-            let case_name = sanitizeHTML(ocs[index].name);
-            let cs_name = sanitizeHTML(ocs[index].customer_name);
-            ret_data.push({
-                        'value': ocs[index].case_id,
-                        'text': `${case_name} (${cs_name}) ${ocs[index].access}`
-                    });
-            if (ocs[index].close_date != null) {
-                $('#switchMergeAlertCasesClose').append(`<option value="${ocs[index].case_id}">${case_name} (${cs_name}) ${ocs[index].access}</option>`);
-            } else {
-                $('#switchMergeAlertCasesOpen').append(`<option value="${ocs[index].case_id}">${case_name} (${cs_name}) ${ocs[index].access}</option>`)
-            }
-        }
-
-        return ret_data;
-    }
 }
 
 function fetchSmartRelations(alert_id) {

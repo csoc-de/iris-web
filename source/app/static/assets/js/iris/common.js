@@ -1477,66 +1477,77 @@ function send_add_case(data_sent) {
 
 }
 
-function load_context_switcher() {
-
-    var options = {
-            ajax: {
+function buildContextSwitcherSelectPickerConfigOptions(renderInnerHtml) {
+    return {
+        ajax: {
             url: '/context/search-cases'+ case_param(),
             type: 'GET',
             dataType: 'json'
         },
         locale: {
-                emptyTitle: 'Select and Begin Typing',
-                statusInitialized: '',
+            emptyTitle: 'Select and Begin Typing',
+            statusInitialized: '',
         },
         minLength: 0,
         clearOnEmpty: false,
         emptyRequest: true,
+        cache: false,
+        bindEvent: 'input',
         preprocessData: function (data) {
-            return context_data_parser(data);
+            setTimeout(() => renderInnerHtml(data))
+            return [{ value: 0, text: '' }];
         },
         preserveSelected: false
     };
-
-
-    get_request_api('/context/search-cases')
-    .done((data) => {
-        context_data_parser(data);
-        $('#user_context').ajaxSelectPicker(options);
-    });
 }
 
-function context_data_parser(data, fire_modal = true) {
+function renderContextSwitcherSelectPickerInnerHtml(
+    data,
+    pickerId,
+    openOptgroupId,
+    closedOptgroupId,
+) {
     if(notify_auto_api(data, true)) {
-        $('#user_context').empty();
+        $(`#${pickerId}`).empty();
 
-        $('#user_context').append('<optgroup label="Open" id="switch_case_opened_opt"></optgroup>');
-        $('#user_context').append('<optgroup label="Closed" id="switch_case_closed_opt"></optgroup>');
+        $(`#${pickerId}`).append(`<optgroup label="Open" id="${openOptgroupId}"></optgroup>`);
+        $(`#${pickerId}`).append(`<optgroup label="Closed" id="${closedOptgroupId}"></optgroup>`);
         ocs = data.data;
-        ret_data = [];
         for (index in ocs) {
             case_name = sanitizeHTML(ocs[index].name);
             cs_name = sanitizeHTML(ocs[index].customer_name);
-            ret_data.push({
-                        'value': ocs[index].case_id,
-                        'text': `${case_name} (${cs_name}) ${ocs[index].access}`
-                    });
             if (ocs[index].close_date != null) {
-                $('#switch_case_closed_opt').append(`<option value="${ocs[index].case_id}">${case_name} (${cs_name}) ${ocs[index].access}</option>`);
+                $(`#${closedOptgroupId}`).append(`<option value="${ocs[index].case_id}">${case_name} (${cs_name}) ${ocs[index].access}</option>`);
             } else {
-                $('#switch_case_opened_opt').append(`<option value="${ocs[index].case_id}">${case_name} (${cs_name}) ${ocs[index].access}</option>`)
+                $(`#${openOptgroupId}`).append(`<option value="${ocs[index].case_id}">${case_name} (${cs_name}) ${ocs[index].access}</option>`)
             }
         }
 
-        if (fire_modal) {
-            $('#modal_switch_context').modal("show");
-        }
-
-        $('#user_context').selectpicker('refresh');
-        $('#user_context').selectpicker('val', get_caseid());
-        return ret_data;
-
+        $(`#${pickerId}`).selectpicker('refresh');
+        $(`#${pickerId}`).selectpicker('val', get_caseid());
     }
+}
+
+function renderUserContextSwitcherSelectPickerInnerHtml(data) {
+    renderContextSwitcherSelectPickerInnerHtml(
+        data,
+        'user_context',
+        'switch_case_opened_opt',
+        'switch_case_closed_opt',
+    );
+}
+
+function load_context_switcher() {
+    get_request_api('/context/search-cases')
+    .done((data) => {
+        renderUserContextSwitcherSelectPickerInnerHtml(data);
+        $('#user_context').ajaxSelectPicker(
+            buildContextSwitcherSelectPickerConfigOptions(
+                renderUserContextSwitcherSelectPickerInnerHtml,
+            ),
+        );
+        $('#modal_switch_context').modal("show");
+    });
 }
 
 function focus_on_input_chg_case(){
