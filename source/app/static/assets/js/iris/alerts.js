@@ -213,15 +213,28 @@ function mergeMultipleAlertsModal() {
                                         ioCsList.html("");
                                         assetsList.html("");
 
-                                        let alertsData = alertDataReq.data;
+                                        let alertsData = alertDataReq.data.alerts;
 
                                         for (let i = 0; i < alertsData.length; i++) {
                                             let alertData = alertsData[i];
                                             if (alertData.iocs.length !== 0) {
                                                 appendLabels(ioCsList, alertData.iocs, 'ioc');
+                                                $("#toggle-iocs").off("click").on("click", function () {
+                                                    toggleSelectDeselect($(this), "#ioCsList input[type='checkbox']");
+                                                });
+                                                $("#ioc-container").show();
+                                            } else {
+                                                $("#ioc-container").hiden();
                                             }
+
                                             if (alertData.assets.length !== 0) {
                                                 appendLabels(assetsList, alertData.assets, 'asset');
+                                                $("#toggle-assets").off("click").on("click", function () {
+                                                    toggleSelectDeselect($(this), "#assetsList input[type='checkbox']");
+                                                });
+                                                $("#asset-container").show();
+                                            } else {
+                                                $("#asset-container").hide();
                                             }
                                         }
 
@@ -344,7 +357,7 @@ function mergeAlertModal(alert_id) {
                                 });
                                 $("#ioc-container").show();
                             } else {
-                                $("#ioc-container").show();
+                                $("#ioc-container").hide();
                             }
 
                             if (alertData.assets.length !== 0) {
