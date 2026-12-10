@@ -220,24 +220,26 @@ function mergeMultipleAlertsModal() {
 
                                         let alertsData = alertDataReq.data.alerts;
 
+                                        let showIocContainer = false;
+                                        let showAssetContainer = false;
+
                                         for (let i = 0; i < alertsData.length; i++) {
                                             let alertData = alertsData[i];
                                             if (alertData.iocs.length !== 0) {
                                                 appendLabels(ioCsList, alertData.iocs, 'ioc');
                                                 registerCheckboxChangeHandlers($("#toggle-iocs"), $("#ioCsList input[type='checkbox']"));
-                                                $("#ioc-container").show();
-                                            } else {
-                                                $("#ioc-container").hiden();
+                                                showIocContainer = true;
                                             }
 
                                             if (alertData.assets.length !== 0) {
                                                 appendLabels(assetsList, alertData.assets, 'asset');
                                                 registerCheckboxChangeHandlers($("#toggle-assets"), $("#assetsList input[type='checkbox']"));
-                                                $("#asset-container").show();
-                                            } else {
-                                                $("#asset-container").hide();
+                                                showAssetContainer = true;
                                             }
                                         }
+
+                                        $("#ioc-container")[showIocContainer ? "show" : "hide"]();
+                                        $("#asset-container")[showAssetContainer ? "show" : "hide"]();
 
                                         escalateButton.attr("data-merge", false);
                                         escalateButton.attr("data-multi-merge", true);
