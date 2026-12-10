@@ -90,34 +90,39 @@ function getAlertResolutionId(resolutionName) {
 
 function appendLabels(list, items, itemType) {
     items.forEach((item) => {
-        const label = $('<label></label>').addClass('d-block');
-        const input = $('<input>').attr({
+        const div = $('<div></div>').addClass(['form-check', 'py-0']);
+        const label = $('<label></label>').addClass('form-check-label');
+        const input = $('<input>').addClass('form-check-input').attr({
             type: 'checkbox',
             name: itemType,
             value: filterXSS(item[itemType + '_name'] || item[itemType + '_value']),
             id: item[itemType + '_uuid'],
             checked: true,
         });
-        label.append(input);
-        label.append(`${filterXSS(item[itemType + '_name'] || item[itemType + '_value'])}`);
-        list.append(label);
+        const span = $('<span></span>').addClass('form-check-sign');
+        span.append(`${filterXSS(item[itemType + '_name'] || item[itemType + '_value'])}`);
+        label.append(input, span);
+        div.append(label);
+        list.append(div);
     });
 }
 
-function toggleSelectDeselect(toggleButton, listSelector) {
-    let allChecked = true;
-    $(listSelector).each(function () {
-        if (!$(this).prop("checked")) {
-            allChecked = false;
-        }
-        $(this).prop("checked", !$(this).prop("checked"));
-    });
-
-    if (allChecked) {
-        toggleButton.text("Select All");
-    } else {
-        toggleButton.text("Deselect All");
+function registerCheckboxChangeHandlers(toggleAllCheckbox, checkboxes) {
+    function updateToggleAllCheckboxText(checked) {
+        toggleAllCheckbox.next().text((checked ? "Deselect" : "Select") + " all");
     }
+    function syncToggleAllCheckboxState() {
+        const checked = checkboxes.filter(":checked").length && !checkboxes.filter(":not(:checked)").length;
+        toggleAllCheckbox.prop("checked", checked);
+        updateToggleAllCheckboxText(checked);
+    }
+    toggleAllCheckbox.off("change").on("change", () => {
+        const checked = toggleAllCheckbox.prop("checked");
+        checkboxes.prop("checked", checked);
+        updateToggleAllCheckboxText(checked);
+    });
+    checkboxes.off("change").on("change", syncToggleAllCheckboxState);
+    syncToggleAllCheckboxState();
 }
 
 function unlinkAlertFromCase(alert_id, case_id) {
@@ -219,9 +224,7 @@ function mergeMultipleAlertsModal() {
                                             let alertData = alertsData[i];
                                             if (alertData.iocs.length !== 0) {
                                                 appendLabels(ioCsList, alertData.iocs, 'ioc');
-                                                $("#toggle-iocs").off("click").on("click", function () {
-                                                    toggleSelectDeselect($(this), "#ioCsList input[type='checkbox']");
-                                                });
+                                                registerCheckboxChangeHandlers($("#toggle-iocs"), $("#ioCsList input[type='checkbox']"));
                                                 $("#ioc-container").show();
                                             } else {
                                                 $("#ioc-container").hiden();
@@ -229,9 +232,7 @@ function mergeMultipleAlertsModal() {
 
                                             if (alertData.assets.length !== 0) {
                                                 appendLabels(assetsList, alertData.assets, 'asset');
-                                                $("#toggle-assets").off("click").on("click", function () {
-                                                    toggleSelectDeselect($(this), "#assetsList input[type='checkbox']");
-                                                });
+                                                registerCheckboxChangeHandlers($("#toggle-assets"), $("#assetsList input[type='checkbox']"));
                                                 $("#asset-container").show();
                                             } else {
                                                 $("#asset-container").hide();
@@ -352,9 +353,7 @@ function mergeAlertModal(alert_id) {
 
                             if (alertData.iocs.length !== 0) {
                                 appendLabels(ioCsList, alertData.iocs, 'ioc');
-                                $("#toggle-iocs").off("click").on("click", function () {
-                                    toggleSelectDeselect($(this), "#ioCsList input[type='checkbox']");
-                                });
+                                registerCheckboxChangeHandlers($("#toggle-iocs"), $("#ioCsList input[type='checkbox']"));
                                 $("#ioc-container").show();
                             } else {
                                 $("#ioc-container").hide();
@@ -362,9 +361,7 @@ function mergeAlertModal(alert_id) {
 
                             if (alertData.assets.length !== 0) {
                                 appendLabels(assetsList, alertData.assets, 'asset');
-                                $("#toggle-assets").off("click").on("click", function () {
-                                    toggleSelectDeselect($(this), "#assetsList input[type='checkbox']");
-                                });
+                                registerCheckboxChangeHandlers($("#toggle-assets"), $("#assetsList input[type='checkbox']"));
                                 $("#asset-container").show();
                             } else {
                                 $("#asset-container").hide();
